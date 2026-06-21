@@ -1,0 +1,5 @@
+package ru.bgtu.password_manager
+
+import io.flutter.embedding.android.FlutterActivity
+
+class MainActivity : FlutterActivity()

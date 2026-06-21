@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: password_manager
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/password_manager
+      # Change SECRET_KEY before deploying to production
+      SECRET_KEY: "change-me-use-a-long-random-string-in-production"
+      ACCESS_TOKEN_EXPIRE_MINUTES: "10080"  # 7 days
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
