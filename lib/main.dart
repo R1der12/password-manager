@@ -35,6 +35,7 @@ void main() async {
       create: (_) => AuthBloc(
         crypto: GetIt.I<AesCrypto>(),
         prefs: GetIt.I<SharedPreferences>(),
+        storage: GetIt.I<SqliteStorage>(),
       )..add(AuthInitialize()),
       child: const App(),
     ),

@@ -66,4 +66,8 @@ class SqliteStorage {
       whereArgs: [id],
     );
   }
+
+  Future<void> deleteAll() async {
+    await _database.delete(_tableName);
+  }
 }

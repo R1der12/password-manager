@@ -5,6 +5,39 @@ import 'bloc/auth_bloc.dart';
 import 'bloc/auth_event.dart';
 import 'bloc/auth_state.dart';
 
+Future<void> _showResetDialog(BuildContext context) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      icon: Icon(Icons.warning_rounded,
+          color: Theme.of(ctx).colorScheme.error, size: 40),
+      title: const Text('Сбросить приложение?'),
+      content: const Text(
+        'Все сохранённые пароли на этом устройстве будут удалены безвозвратно.\n\n'
+        'Если у вас настроена облачная синхронизация, данные на сервере '
+        'останутся, но доступ к ним будет возможен только с тем же мастер-паролем.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Отмена'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: Theme.of(ctx).colorScheme.error,
+            foregroundColor: Theme.of(ctx).colorScheme.onError,
+          ),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Удалить все данные'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed == true && context.mounted) {
+    context.read<AuthBloc>().add(AuthReset());
+  }
+}
+
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -165,6 +198,21 @@ class _LoginPageState extends State<LoginPage> {
                                   ),
                           ),
                         ),
+                        if (state is AuthLocked) ...[
+                          const SizedBox(height: 24),
+                          TextButton(
+                            onPressed: () => _showResetDialog(context),
+                            child: Text(
+                              'Забыли мастер-пароль?',
+                              style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),

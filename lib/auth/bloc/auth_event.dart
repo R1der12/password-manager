@@ -13,3 +13,5 @@ final class AuthLogin extends AuthEvent {
 }
 
 final class AuthLogout extends AuthEvent {}
+
+final class AuthReset extends AuthEvent {}

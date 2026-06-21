@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/crypto/aes_crypto.dart';
+import '../../core/storage/sqlite_storage.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
@@ -10,15 +11,21 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   final AesCrypto _crypto;
   final SharedPreferences _prefs;
+  final SqliteStorage _storage;
 
-  AuthBloc({required AesCrypto crypto, required SharedPreferences prefs})
-      : _crypto = crypto,
+  AuthBloc({
+    required AesCrypto crypto,
+    required SharedPreferences prefs,
+    required SqliteStorage storage,
+  })  : _crypto = crypto,
         _prefs = prefs,
+        _storage = storage,
         super(AuthInitial()) {
     on<AuthInitialize>(_onInitialize);
     on<AuthCreatePassword>(_onCreatePassword);
     on<AuthLogin>(_onLogin);
     on<AuthLogout>(_onLogout);
+    on<AuthReset>(_onReset);
   }
 
   Future<void> _onInitialize(
@@ -65,5 +72,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     _crypto.clearCache();
     final stored = _prefs.getString(_prefKey);
     emit(stored == null ? AuthSetupRequired() : AuthLocked());
+  }
+
+  Future<void> _onReset(
+    AuthReset event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    await _storage.deleteAll();
+    await _prefs.clear();
+    _crypto.clearCache();
+    emit(AuthSetupRequired());
   }
 }
